@@ -1,57 +1,132 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <title>Gestione Colori Cegid Y2</title>
 </head>
 
-<body>
-    <h1>STEP DA SEGUIRE</h1>
-    <ul>
-        <li>Download da SAP Integration il value mapping zippato</li>
-        <li>Estrazione del file zippato, al suo interno si trova un file XML contenente la lista valori colori</li>
-        <li>Upload di quel file XML nel convertitore qui sotto cosi da creare il file Excel con la lista valori</li>
-        <li>Ordinale la lista valori per il campo "value_2" in ordine decrescente cosi da avere l'ultima codifica colore staccata</li>
-        <li>
-            Se mancante dalla tabella del C4 utilizzare il generatore di codici colori sotto per staccare i nuovi codici.
-            Attenzione a inserire correttamente l'ultimo codice che è stato staccato nella form il risultato sarà visualizzato cosi:
-            " {"startFrom":"37J","generated":2,"codes":["37K","37L"]} "
-        </li>
-    </ul>
+<body class="bg-light">
 
-    <hr>
+    <div class="container py-5">
 
-    <h2>Convertitore XML → Excel</h2>
+        <!-- HEADER -->
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">🎨 Gestione Colori CEGID Y2</h1>
+            <p class="text-muted">Tool per conversione XML e generazione codici colore</p>
+        </div>
 
-    <p>Carica un file XML di massimo peso 20MB e scarica l'Excel con 1 riga per &lt;group&gt; e 6 colonne (2 entry).</p>
-    <form action="/convert" method="post" enctype="multipart/form-data">
-        <input type="file" name="xmlfile" accept=".xml" required />
-        <button type="submit">Converti</button>
-    </form>
+        <!-- STEP -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title">📋 Procedura</h4>
+                <ol class="mb-0">
+                    <li>Scarica da SAP Integration il value mapping (zip)</li>
+                    <li>Estrai il file XML</li>
+                    <li>Caricalo nel convertitore → ottieni Excel</li>
+                    <li>Ordina per <b>value_2</b> decrescente</li>
+                    <li>Usa il generatore per nuovi codici se mancanti</li>
+                </ol>
+            </div>
+        </div>
 
-    <h2>Generatore per codici colori Y2</h2>
-    <p>Genera codifiche per nuovi colori da inviare a CEGID Y2</p>
+        <!-- CONVERTITORE -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title">📄 Convertitore XML → Excel</h4>
+                <p class="text-muted">Carica un XML (max 20MB)</p>
 
-    <!-- id="formCodici"  -->
-    <form action="/colorCode" method="post">
+                <form action="/convert" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <input type="file" class="form-control" name="xmlfile" accept=".xml" required />
+                    </div>
+                    <button class="btn btn-primary">Converti</button>
+                </form>
+            </div>
+        </div>
 
-        <label>Ultimo codice:</label><br />
-        <input type="text" name="lastCode" placeholder="es. 35H" required /><br /><br />
+        <!-- GENERATORE -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">⚙️ Generatore Codici Colore Y2</h4>
+                <p class="text-muted">Genera nuove codifiche per SAP / CEGID</p>
 
-        <label>Quanti codici generare:</label><br />
-        <input type="number" name="quantity" value="10" required /><br /><br />
+                <form id="formCodici" action="/colorCode" method="post">
 
-        <button type="submit">Genera</button>
-    </form>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ultimo codice</label>
+                            <input type="text" class="form-control" name="lastCode" placeholder="es. 35H" required>
+                        </div>
 
-    <!-- <hr />
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Quantità</label>
+                            <input type="number" class="form-control" name="quantity" value="10" required>
+                        </div>
+                    </div>
 
-    <h3>Codici generati</h3>
-    <pre id="result"></pre> -->
+                    <button class="btn btn-success w-100">Genera codici</button>
+                </form>
 
+                <!-- RISULTATO -->
+                <div class="mt-4">
+                    <h5>📦 Output</h5>
+                    <div class="border rounded p-3 bg-dark text-light" style="min-height: 150px;">
+                        <pre id="result" class="mb-0"></pre>
+                    </div>
+
+                    <button class="btn btn-outline-secondary btn-sm mt-2" onclick="copyResult()">
+                        Copia
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        // With document get element and prevent default block the normal way of the forms function
+        document.getElementById("formCodici").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            // formData take the data from the form in this way: lastCode=35H&quantity=10
+            const formData = new URLSearchParams(new FormData(this));
+
+            // Call of the back end for the app.post /colorCode in the index.js file
+            const response = await fetch("/colorCode", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData // Data of the form [lastCode=35H&quantity=10]
+            });
+
+            // Take the response from the back end in json form
+            const data = await response.json();
+
+            //Output video
+            if (data.codes) {
+                // const list = data.codes.map(c => `• ${c}`).join("\n"); Version with dot at the start list
+                const list = data.codes.join("\n");
+                document.getElementById("result").textContent = list;
+                // V1:
+                // document.getElementById("result").textContent = data.codes.join("\\n");
+            } else {
+                document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+            }
+        });
+
+        function copyResult() {
+            const text = document.getElementById("result").textContent;
+            navigator.clipboard.writeText(text);
+            alert("Copiato!");
+        }
+    </script>
 
 </body>
 

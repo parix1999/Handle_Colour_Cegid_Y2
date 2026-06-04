@@ -13,9 +13,9 @@ app.use(express.static("public"))
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//              Funzioni
+//              Functions
 /**
- * Converte stringa base36 → numero
+ * Conv String base36 to number
  */
 function base36ToInt(str) {
   let value = 0;
@@ -25,9 +25,9 @@ function base36ToInt(str) {
   return value;
 }
 
-/**
- * Converte numero → stringa base36
- */
+/*
+Conv number to string base36
+*/
 function intToBase36(num) {
   if (num === 0) return "0";
 
@@ -62,8 +62,9 @@ app.get("/", (req, res) => {
 // Upload && Read for creation file excel
 app.post("/convert", upload.single("xmlfile"), async (req, res) => {
   try {
+    // Check if a File is correctly uploaded
     if (!req.file) {
-      return res.status(400).json({ error: "Nessun file ricevuto" });
+      return res.status(400).json({ error: "400 Nessun file ricevuto" });
     }
 
     const xmlText = req.file.buffer.toString("utf-8");
@@ -123,7 +124,7 @@ app.post("/convert", upload.single("xmlfile"), async (req, res) => {
 
       const excelRow = ws.addRow(row);
 
-      // ✅ FIX 4: blocca Excel per sicurezza
+      // ✅ FIX 4: Block of the excel for security
       excelRow.getCell(3).value = String(row[2]);
       excelRow.getCell(6).value = String(row[5]);
 
@@ -149,6 +150,7 @@ app.post("/convert", upload.single("xmlfile"), async (req, res) => {
       `attachment; filename="value_mapping_extracted.xlsx"`
     );
 
+    // Result in dev console
     console.log({
       groupsTotal,
       groupsNot2Entries,
@@ -160,7 +162,7 @@ app.post("/convert", upload.single("xmlfile"), async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({
-      error: "Errore durante la conversione",
+      error: "Errore 500 durante la conversione",
       details: err.message
     });
   }
